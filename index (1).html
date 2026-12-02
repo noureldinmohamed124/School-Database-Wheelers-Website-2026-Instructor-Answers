@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchoolDB — SQL Joins Lab</title>
+<style>
+:root{--bg:#F4F2EC;--panel:#FBFAF6;--text:#182B3A;--muted:#66727C;--line:#D5D8D5;--blue:#315B79;--teal:#47786F;--amber:#B47B2A;--code-bg:#182632;--code:#E5EDF2;--red:#9D5147;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-blend-mode:soft-light;color:var(--text);font:15px/1.55 var(--sans)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+a{color:var(--blue)}
+.topbar{position:sticky;top:0;z-index:20;height:60px;background:var(--blue);color:#fff;border-bottom:1px solid var(--text)}
+.topbar-in{max-width:1280px;margin:0 auto;height:100%;padding:0 16px;display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;border:1px solid #fff;display:block}
+.topbar h1{margin:0;font-size:17px;line-height:1.2}
+.topbar p{margin:0;font-size:12px;opacity:.9}
+.tag{margin-left:auto;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;border:1px solid #fff;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px}
+nav{position:sticky;top:76px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:calc(100vh - 92px);overflow:auto}
+nav b,.lbl{display:block;font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+nav a{display:block;padding:5px 8px;border-radius:4px;color:var(--text);text-decoration:none;font-size:14px;border-left:3px solid transparent}
+nav a:hover{background:var(--bg);border-left-color:var(--teal)}
+main{min-width:0}
+section{margin-bottom:22px}
+h2{margin:2px 0 10px;font-size:22px;border-bottom:2px solid var(--blue);padding-bottom:4px}
+h3{margin:0 0 6px;font-size:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid .card{margin:0}
+.tbl-head{font:700 14px var(--mono);color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:5px}
+.f{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;padding:3px 0;border-bottom:1px dotted var(--line);font:13px var(--mono)}
+.f small{font:12px var(--sans);color:var(--muted)}
+.b{font:700 10px var(--mono);padding:1px 5px;border-radius:3px;border:1px solid;display:inline-block}
+.pk{color:var(--amber);border-color:var(--amber)}.fk{color:var(--teal);border-color:var(--teal)}.un{color:var(--blue);border-color:var(--blue)}
+.rel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dotted var(--line);font-family:var(--mono);font-size:13px}
+.rel .n{border:1px solid var(--blue);border-radius:4px;padding:2px 8px;background:var(--bg)}
+.rel .ln{flex:0 0 40px;height:0;border-top:2px solid var(--teal);position:relative}
+.rel .c{font:11px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.code{position:relative;margin:8px 0}
+.code pre{margin:0;background:var(--code-bg);color:var(--code);border-radius:8px;padding:12px;overflow:auto;max-height:520px;font:12.5px/1.5 var(--mono);tab-size:4}
+.code .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--code-bg);color:var(--code);border:1px solid var(--code-bg);border-radius:8px 8px 0 0;padding:6px 10px;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--blue)}
+.code .cap+pre{border-radius:0 0 8px 8px}
+button{font:600 12px var(--sans);background:var(--panel);color:var(--blue);border:1px solid var(--blue);border-radius:6px;padding:5px 10px;cursor:pointer;min-height:30px}
+button:hover{background:var(--blue);color:#fff}
+.note{border-left:4px solid var(--teal);background:var(--bg);padding:8px 10px;margin:8px 0;border-radius:0 6px 6px 0}
+.warn{border-left-color:var(--red)}.tip{border-left-color:var(--amber)}
+.note strong{display:block;font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:#fff0}
+table{border-collapse:collapse;width:100%;font:13px var(--mono)}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
+th{background:var(--blue);color:#fff;font-weight:600}
+tbody tr:nth-child(even){background:var(--bg)}
+td.nl{color:var(--muted);font-style:italic}
+.ch{border-top:3px solid var(--blue)}
+.ch header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.d{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:10px;border:1px solid}
+.Easy{color:var(--teal)}.Medium{color:var(--amber)}.Hard{color:var(--red)}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--blue);padding:4px 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.topic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.topic .card{margin:0}
+.intro{border-left:4px solid var(--amber)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}nav a{display:inline-block}.topic{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){nav{white-space:nowrap;overflow-x:auto}nav b{display:none}.topic{grid-template-columns:1fr}.topbar p{display:none}.topbar h1{font-size:14px}.dots{display:none}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>SchoolDB — SQL Joins Lab</h1><p>Relational data · Query patterns · Guided practice</p></div><span class="tag">SQL Server / T-SQL</span></div></header>
+<div class="wrap">
+<nav aria-label="Sections"><b>Contents</b>
+<a href="#schema">Schema</a><a href="#setup">Setup SQL</a><a href="#relationships">Relationships</a><a href="#inner">INNER JOIN</a><a href="#left">LEFT JOIN</a><a href="#right">RIGHT JOIN</a><a href="#full">FULL OUTER JOIN</a><a href="#multi">Multi-table JOIN</a><a href="#where">JOIN + WHERE</a><a href="#group">JOIN + GROUP BY</a><a href="#mistakes">Common Mistakes</a><a href="#challenges">Challenges</a><a href="#reference">Quick Reference</a></nav>
+<main>
+<section class="card intro"><span class="lbl">Introduction</span><p>This is a static reference for learning SQL joins with the SchoolDB sample database. It does not run SQL. Copy the SQL into SQL Server Management Studio (SSMS) and run it there.</p></section>
+
+<section id="schema"><h2>Schema</h2>
+<div class="card"><span class="lbl">Join foundation</span><ul>
+<li>A Primary Key (PK) uniquely identifies a row in its own table.</li>
+<li>A Foreign Key (FK) stores a value that refers to a key in another table and creates the relationship.</li>
+<li>The ON clause tells SQL Server which columns establish a match. In this database, normally match an FK to the referenced PK.</li>
+<li>A JOIN builds a result set for a query; it does not permanently merge or modify the stored tables.</li>
+<li>Use table aliases consistently: s = Student, c = Class, sp = Student_Phone, t = Teacher, co = Course, e = Enrollment, ex = Exam.</li></ul>
+<div id="found"></div></div>
+<div class="grid" id="schemagrid"></div></section>
+
+<section id="setup"><h2>Setup SQL</h2><p>Run these panels in order in SSMS, in a fresh database environment.</p>
+<div class="code"><div class="cap"><span>Part 1 · Create database + tables</span><button type="button" class="copy">Copy SQL</button></div><pre><code>/* ============================================================
+   SCHOOLDB - COMPLETE DATABASE SETUP + SELECT PRACTICE
+   Platform: Microsoft SQL Server / SQL Server Management Studio
+   Run this script once in a fresh database environment.
+   ============================================================ */
+
+/* 1. Create the database (only if it does not already exist). */
+IF DB_ID(N'SchoolDB') IS NULL
+BEGIN
+    EXEC(N'CREATE DATABASE [SchoolDB];');
+END;
+GO
+
+USE SchoolDB;
+GO
+
+/* ============================================================
+   2. CREATE TABLES
+   Create referenced/parent tables before dependent/child tables.
+   ============================================================ */
+
+-- 2.1 CLASS
+CREATE TABLE dbo.Class
+(
+    Class_ID   INT IDENTITY(1,1) PRIMARY KEY,
+    Name       VARCHAR(50) NOT NULL,
+    Grade_LEVEL VARCHAR(20) NULL
+);
+GO
+
+-- 2.2 STUDENT
+CREATE TABLE dbo.Student
+(
+    Student_ID  INT IDENTITY(1,1) PRIMARY KEY,
+    First_Name  NVARCHAR(50) NOT NULL,
+    Last_Name   NVARCHAR(50) NOT NULL,
+    Email       VARCHAR(100) UNIQUE,
+    DateOfBirth DATE NOT NULL,
+    Street      NVARCHAR(100) NULL,
+    City        NVARCHAR(50) NULL,
+    Postal_Code VARCHAR(10) NULL,
+    Class_ID    INT NULL,
+
+    FOREIGN KEY (Class_ID)
+        REFERENCES dbo.Class(Class_ID)
+);
+GO
+
+-- 2.3 STUDENT_PHONE
+-- A student's phone number is unique together with that student's ID.
+CREATE TABLE dbo.Student_Phone
+(
+    Student_ID   INT NOT NULL,
+    Phone_Number VARCHAR(20) NOT NULL,
+
+    PRIMARY KEY (Student_ID, Phone_Number),
+
+    FOREIGN KEY (Student_ID)
+        REFERENCES dbo.Student(Student_ID)
+);
+GO
+
+-- 2.4 TEACHER
+CREATE TABLE dbo.Teacher
+(
+    Teacher_ID INT PRIMARY KEY,
+    Name       NVARCHAR(100) NOT NULL,
+    Email      VARCHAR(100) UNIQUE
+);
+GO
+
+-- 2.5 COURSE
+CREATE TABLE dbo.Course
+(
+    Course_ID   INT PRIMARY KEY,
+    Course_Name NVARCHAR(100) NOT NULL,
+    Credits     DECIMAL(3,1) NOT NULL,
+    Teacher_ID  INT NULL,
+
+    FOREIGN KEY (Teacher_ID)
+        REFERENCES dbo.Teacher(Teacher_ID)
+);
+GO
+
+-- 2.6 ENROLLMENT
+-- The combination of Student_ID + Course_ID is the primary key.
+CREATE TABLE dbo.Enrollment
+(
+    Student_ID     INT NOT NULL,
+    Course_ID      INT NOT NULL,
+    Enrollment_Date DATETIME2 NULL,
+    Grade          DECIMAL(4,2) NULL,
+
+    PRIMARY KEY (Student_ID, Course_ID),
+
+    FOREIGN KEY (Student_ID)
+        REFERENCES dbo.Student(Student_ID),
+
+    FOREIGN KEY (Course_ID)
+        REFERENCES dbo.Course(Course_ID)
+);
+GO
+
+-- 2.7 EXAM
+-- The combination of Course_ID + Exam_Number is the primary key.
+CREATE TABLE dbo.Exam
+(
+    Course_ID   INT NOT NULL,
+    Exam_Number INT NOT NULL,
+    Exam_Date   DATETIME2 NULL,
+    Exam_Type   NVARCHAR(50) NULL,
+
+    PRIMARY KEY (Course_ID, Exam_Number),
+
+    FOREIGN KEY (Course_ID)
+        REFERENCES dbo.Course(Course_ID)
+);
+GO</code></pre></div>
+
+<div class="code"><div class="cap"><span>Part 2 · Insert sample data</span><button type="button" class="copy">Copy SQL</button></div><pre><code>/* ============================================================
+   3. INSERT SAMPLE DATA
+   Insert parent records before records that reference them.
+   ============================================================ */
+
+-- 3.1 CLASS
+-- Class_ID is IDENTITY. IDENTITY_INSERT lets us use the sample IDs
+-- used in the lessons, including Class_ID = 8 for the final exercise.
+SET IDENTITY_INSERT dbo.Class ON;
+
+INSERT INTO dbo.Class (Class_ID, Name, Grade_LEVEL)
+VALUES
+    (1, 'A', '8'),
+    (2, 'B', '8'),
+    (3, 'C', '9'),
+    (8, 'D', '8');
+
+SET IDENTITY_INSERT dbo.Class OFF;
+GO
+
+-- 3.2 TEACHER
+INSERT INTO dbo.Teacher (Teacher_ID, Name, Email)
+VALUES
+    (1, N'Mr. Ahmed Hassan', 'ahmed.hassan@school.com'),
+    (2, N'Ms. Salma Ali',    'salma.ali@school.com'),
+    (3, N'Mr. Omar Khaled',  'omar.khaled@school.com');
+GO
+
+-- 3.3 STUDENT
+-- Student_ID is IDENTITY. We explicitly insert IDs so that the
+-- SELECT examples use the same IDs as the lesson.
+SET IDENTITY_INSERT dbo.Student ON;
+
+INSERT INTO dbo.Student
+(
+    Student_ID, First_Name, Last_Name, Email, DateOfBirth,
+    Street, City, Postal_Code, Class_ID
+)
+VALUES
+    (101, N'Ahmed',       N'Ali',      'ahmed@email.com',       '2012-03-15', N'Main Street', N'Cairo',      '11511', 1),
+    (102, N'Sara',        N'Hassan',   NULL,                    '2012-07-22', N'Elm Street',  N'Cairo',      '12222', 2),
+    (103, N'Omar',        N'Mohamed',  'omar@email.com',        '2011-12-11', N'3rd Street',  N'Alexandria', '21544', 1),
+    (104, N'Mona',        N'Adel',     'mona@email.com',        '2012-10-31', N'Sun Street',  N'Alexandria', '21545', 3),
+    (105, N'Aya',         N'Sameh',    'aya@email.com',         '2012-04-05', N'Main Street', N'Cairo',      '11512', NULL),
+    (106, N'Ali',         N'Mostafa',  'ali@email.com',         '2012-06-20', N'Nile Street', N'Cairo',      '11513', NULL),
+    (801, N'Ahmed',       N'Ali',      'ahmed.801@email.com',   '2012-03-15', N'Main Street', N'Cairo',      '11521', 8),
+    (805, N'Amira',       N'Hassan',   'amira@email.com',       '2012-05-14', N'Elm Street',  N'Cairo',      '11522', 8),
+    (808, N'Adam',        N'Mohamed',  'adam@email.com',        '2012-02-09', N'Palm Street', N'Giza',       '12511', 8),
+    (812, N'Aya',         N'Salah',    'aya.salah@email.com',   '2012-08-17', N'Sun Street',  N'Giza',       '12512', 8),
+    (816, N'Abdelrahman', N'Saeed',    'abdelrahman@email.com', '2012-09-30', N'Nile Street', N'Giza',       '12513', 8);
+
+SET IDENTITY_INSERT dbo.Student OFF;
+GO
+
+-- 3.4 STUDENT_PHONE
+INSERT INTO dbo.Student_Phone (Student_ID, Phone_Number)
+VALUES
+    (101, '01012345678'),
+    (101, '01198765432'),
+    (102, '01234567890'),
+    (103, '01099887766');
+GO
+
+-- 3.5 COURSE
+INSERT INTO dbo.Course (Course_ID, Course_Name, Credits, Teacher_ID)
+VALUES
+    (10, N'Mathematics',      3.0, 1),
+    (20, N'Physics',          3.0, 2),
+    (30, N'Computer Science', 4.0, 3),
+    (40, N'English',          2.0, NULL);
+GO
+
+-- 3.6 ENROLLMENT
+INSERT INTO dbo.Enrollment (Student_ID, Course_ID, Enrollment_Date, Grade)
+VALUES
+    (101, 10, '2026-09-01T09:00:00', 3.50),
+    (101, 20, '2026-09-01T09:15:00', 3.80),
+    (102, 10, '2026-09-02T10:00:00', 3.90),
+    (103, 30, '2026-09-02T11:00:00', 3.25),
+    (104, 20, '2026-09-03T09:00:00', NULL),
+    (105, 30, '2026-09-03T10:00:00', 3.75),
+    (801, 10, '2026-09-04T09:00:00', 3.60),
+    (805, 20, '2026-09-04T10:00:00', 3.85);
+GO
+
+-- 3.7 EXAM
+INSERT INTO dbo.Exam (Course_ID, Exam_Number, Exam_Date, Exam_Type)
+VALUES
+    (10, 1, '2026-10-15T09:00:00', N'Midterm'),
+    (10, 2, '2026-12-10T09:00:00', N'Final'),
+    (20, 1, '2026-10-16T10:00:00', N'Midterm'),
+    (30, 1, '2026-10-18T11:00:00', N'Practical');
+GO</code></pre></div>
+
+<div class="code"><div class="cap"><span>Part 3 · Additional join-practice data</span><button type="button" class="copy">Copy SQL</button></div><pre><code>/* ============================================================
+   4. ADDITIONAL JOIN-PRACTICE DATA
+   These rows intentionally create unmatched records and one-to-many
+   relationships so that INNER / LEFT / RIGHT / FULL joins are useful.
+   Run this section after the original SchoolDB seed data.
+   ============================================================ */
+
+-- 4.1 Add classes that currently have no students.
+SET IDENTITY_INSERT dbo.Class ON;
+
+INSERT INTO dbo.Class (Class_ID, Name, Grade_LEVEL)
+VALUES
+    (4, 'E', '9'),
+    (5, 'F', '10'),
+    (9, 'G', '11');
+
+SET IDENTITY_INSERT dbo.Class OFF;
+GO
+
+-- 4.2 Add two teachers. Teacher 5 intentionally has no courses.
+INSERT INTO dbo.Teacher (Teacher_ID, Name, Email)
+VALUES
+    (4, N'Mr. Youssef Nabil', 'youssef.nabil@school.com'),
+    (5, N'Ms. Farah Tarek',   'farah.tarek@school.com');
+GO
+
+-- 4.3 Add students. Students 105, 106, and 109 have no class.
+-- Students 106, 109, 110, and 112 intentionally have no enrollment.
+SET IDENTITY_INSERT dbo.Student ON;
+
+INSERT INTO dbo.Student
+(
+    Student_ID, First_Name, Last_Name, Email, DateOfBirth,
+    Street, City, Postal_Code, Class_ID
+)
+VALUES
+    (107, N'Youssef', N'Ali',      'youssef.ali@email.com', '2012-01-24', N'Garden Street', N'Cairo',      '11530', 1),
+    (108, N'Farah',   N'Nabil',    'farah.nabil@email.com', '2012-02-18', N'River Street',  N'Cairo',      '11531', 2),
+    (109, N'Mariam',  N'Adel',     'mariam.adel@email.com','2012-11-03', N'Palm Street',   N'Giza',       '12530', NULL),
+    (110, N'Karim',   N'Samir',    'karim.samir@email.com','2011-05-12', N'King Street',   N'Giza',       '12531', 3),
+    (111, N'Lina',    N'Wael',     'lina.wael@email.com',  '2012-06-08', N'Garden Street', N'Cairo',      '11532', 1),
+    (112, N'Ziad',    N'Mostafa',  'ziad.mostafa@email.com','2012-09-21',N'Palm Street',   N'Giza',       '12532', 2),
+    (113, N'Nour',    N'Ahmed',    'nour.ahmed@email.com','2012-12-02', N'Nile Street',   N'Giza',       '12533', 8);
+
+SET IDENTITY_INSERT dbo.Student OFF;
+GO
+
+-- 4.4 Add phone numbers, including multiple numbers for one student.
+INSERT INTO dbo.Student_Phone (Student_ID, Phone_Number)
+VALUES
+    (106, '01060000001'),
+    (106, '01060000002'),
+    (107, '01070000001'),
+    (108, '01080000001'),
+    (109, '01090000001'),
+    (111, '01110000001'),
+    (111, '01110000002'),
+    (113, '01130000001');
+GO
+
+-- 4.5 Add courses.
+-- Teacher 2 teaches more than one course.
+-- Course 70 has no assigned teacher.
+-- Courses 40, 60, and 70 intentionally have no enrollments.
+INSERT INTO dbo.Course (Course_ID, Course_Name, Credits, Teacher_ID)
+VALUES
+    (50, N'Web Development', 3.0, 2),
+    (60, N'Robotics',        2.0, 4),
+    (70, N'Data Analysis',   3.0, NULL),
+    (80, N'Cybersecurity',   3.0, 4);
+GO
+
+-- 4.6 Add enrollments.
+-- Student 108 is enrolled in two courses.
+-- The NULL grade is intentional and helps demonstrate aggregate behavior.
+INSERT INTO dbo.Enrollment (Student_ID, Course_ID, Enrollment_Date, Grade)
+VALUES
+    (107, 50, '2026-09-05T09:00:00', 3.20),
+    (108, 20, '2026-09-05T09:15:00', 3.50),
+    (108, 50, '2026-09-05T09:30:00', 3.60),
+    (111, 50, '2026-09-06T10:00:00', 3.90),
+    (113, 80, '2026-09-06T11:00:00', 3.95);
+GO
+
+-- 4.7 Add exams. Some courses intentionally have no exams.
+INSERT INTO dbo.Exam (Course_ID, Exam_Number, Exam_Date, Exam_Type)
+VALUES
+    (50, 1, '2026-10-20T09:00:00', N'Midterm'),
+    (50, 2, '2026-12-18T09:00:00', N'Final'),
+    (60, 1, '2026-11-12T10:00:00', N'Practical'),
+    (80, 1, '2026-11-15T11:00:00', N'Midterm');
+GO
+
+/* ============================================================
+   END OF SCHOOLDB JOINS SETUP
+   Expected table counts after running the full script:
+   Class = 7, Student = 18, Student_Phone = 12,
+   Teacher = 5, Course = 8, Enrollment = 13, Exam = 8.
+   ============================================================ */</code></pre></div>
+</section>
+
+<section id="relationships"><h2>Relationships</h2><div class="card" id="rels"></div>
+<div class="note"><strong>Junction table</strong>Enrollment is the junction table. It turns the many-to-many relationship between Student and Course into two one-to-many relationships, and it stores Grade.</div></section>
+
+<div id="teach"></div>
+
+<section id="mistakes"><h2>Common Mistakes</h2><div class="grid" id="mist"></div></section>
+
+<section id="challenges"><h2>Challenges</h2>
+<p>Write each query yourself in SSMS and compare your result to the expected output.</p>
+<div class="ctl"><button type="button" id="exp">Expand all expected outputs</button><button type="button" id="col">Collapse all expected outputs</button><button type="button" id="expsol">Expand All Solutions</button><button type="button" id="colsol">Collapse All Solutions</button></div>
+<div id="chs"></div></section>
+
+<section id="reference"><h2>Quick Reference: How to Choose a Join</h2>
+<div class="card"><div class="tw"><table><thead><tr><th>You need</th><th>Use</th></tr></thead><tbody>
+<tr><td>Only matching records from both tables</td><td>INNER JOIN</td></tr>
+<tr><td>Every record from the left table plus matches</td><td>LEFT JOIN</td></tr>
+<tr><td>Every record from the right table plus matches</td><td>RIGHT JOIN</td></tr>
+<tr><td>Every record from both tables, matched where possible</td><td>FULL OUTER JOIN</td></tr></tbody></table></div>
+<p>INNER = matches only; LEFT = all left plus matches; RIGHT = all right plus matches; FULL OUTER = all rows from both sides. Choose based on which rows must remain in the result, not based on which join name sounds appropriate.</p>
+<div class="note tip"><strong>Reminder</strong>The ON clause defines the relationship; WHERE filters the joined result.</div></div></section>
+</main></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+function E(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function codeBox(sql,label){return '<div class="code"><div class="cap"><span>'+label+'</span><button type="button" class="copy">Copy SQL</button></div><pre><code>'+esc(sql)+'</code></pre></div>'}
+function tbl(txt){var r=txt.trim().split("\n").map(function(l){return l.split(" | ")});
+ return '<div class="tw"><table><thead><tr>'+r[0].map(function(c){return"<th>"+esc(c)+"</th>"}).join("")+'</tr></thead><tbody>'+r.slice(1).map(function(x){return"<tr>"+x.map(function(c){return c==="NULL"?'<td class="nl">NULL</td>':"<td>"+esc(c)+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table></div>'}
+
+/* Schema */
+var B={pk:'<span class="b pk">PK</span>',fk:'<span class="b fk">FK</span>',un:'<span class="b un">UNIQUE</span>',id:'<span class="b pk">IDENTITY</span>'};
+var S=[["Class",[["Class_ID",B.pk+B.id],["Name",""],["Grade_LEVEL",""]]],
+["Student",[["Student_ID",B.pk+B.id],["First_Name",""],["Last_Name",""],["Email",B.un],["DateOfBirth",""],["Street",""],["City",""],["Postal_Code",""],["Class_ID",B.fk+"<small>→ Class.Class_ID</small>"]]],
+["Student_Phone",[["Student_ID",B.pk+B.fk+"<small>→ Student.Student_ID</small>"],["Phone_Number",B.pk+"<small>composite PK with Student_ID</small>"]]],
+["Teacher",[["Teacher_ID",B.pk],["Name",""],["Email",B.un]]],
+["Course",[["Course_ID",B.pk],["Course_Name",""],["Credits",""],["Teacher_ID",B.fk+"<small>→ Teacher.Teacher_ID, nullable</small>"]]],
+["Enrollment",[["Student_ID",B.pk+B.fk+"<small>→ Student.Student_ID</small>"],["Course_ID",B.pk+B.fk+"<small>→ Course.Course_ID</small>"],["Enrollment_Date",""],["Grade","<small>composite PK: Student_ID + Course_ID</small>"]]],
+["Exam",[["Course_ID",B.pk+B.fk+"<small>→ Course.Course_ID</small>"],["Exam_Number",B.pk+"<small>composite PK with Course_ID</small>"],["Exam_Date",""],["Exam_Type",""]]]];
+S.forEach(function(t){var c=E("div","card",'<div class="tbl-head">'+t[0]+'</div>'+t[1].map(function(f){return'<div class="f">'+f[0]+" "+f[1]+"</div>"}).join(""));$("#schemagrid").appendChild(c)});
+$("#found").innerHTML=codeBox("SELECT columns\nFROM FirstTable AS a\nJOIN SecondTable AS b\n    ON a.RelatedColumn = b.RelatedColumn;","Generic form");
+
+/* Relationships */
+[["Class","1-to-many","Student"],["Student","1-to-many","Student_Phone"],["Student","many-to-many through Enrollment","Course"],["Teacher","1-to-many","Course"],["Course","1-to-many","Exam"]].forEach(function(r){
+ $("#rels").appendChild(E("div","rel",'<span class="n">'+r[0]+'</span><span class="ln"></span><span class="c">'+r[1]+'</span><span class="ln"></span><span class="n">'+r[2]+'</span>'))});
+
+/* Teaching sections */
+var T=[
+["inner","INNER JOIN","Return only rows for which the ON condition finds a matching row in both tables. Unmatched rows from either table are excluded.",
+"SELECT columns\nFROM LeftTable AS l\nINNER JOIN RightTable AS r\n    ON l.KeyColumn = r.KeyColumn;",
+["SELECT s.Student_ID, s.First_Name, c.Name AS Class_Name\nFROM dbo.Student AS s\nINNER JOIN dbo.Class AS c\n    ON s.Class_ID = c.Class_ID\nORDER BY s.Student_ID;"],
+"If a student has no class, that student does not appear in this INNER JOIN. An empty class does not appear either.",""],
+["left","LEFT JOIN (LEFT OUTER JOIN)","Return every row from the left table and matching rows from the right table. When there is no right-side match, right-side columns are NULL.",
+"SELECT columns\nFROM LeftTable AS l\nLEFT JOIN RightTable AS r\n    ON l.KeyColumn = r.KeyColumn;",
+["SELECT s.Student_ID, s.First_Name, c.Name AS Class_Name\nFROM dbo.Student AS s\nLEFT JOIN dbo.Class AS c\n    ON s.Class_ID = c.Class_ID\nORDER BY s.Student_ID;"],
+"With Student on the left, every student remains in the result, including students whose Class_ID is NULL. The Class columns are NULL for those students.",""],
+["right","RIGHT JOIN (RIGHT OUTER JOIN)","Return every row from the right table and matching rows from the left table. When there is no left-side match, left-side columns are NULL.",
+"SELECT columns\nFROM LeftTable AS l\nRIGHT JOIN RightTable AS r\n    ON l.KeyColumn = r.KeyColumn;",
+["SELECT s.Student_ID, s.First_Name, c.Class_ID, c.Name AS Class_Name\nFROM dbo.Student AS s\nRIGHT JOIN dbo.Class AS c\n    ON s.Class_ID = c.Class_ID\nORDER BY c.Class_ID, s.Student_ID;"],
+"If Class is on the right, every class appears, including classes with no students. Student columns are NULL for empty classes.",
+"RIGHT JOIN can be rewritten as a LEFT JOIN by swapping the table order. LEFT JOIN is often easier to read because the preserved table stays first."],
+["full","FULL OUTER JOIN","Return all matching rows plus unmatched rows from both tables. Columns from the missing side are NULL.",
+"SELECT columns\nFROM LeftTable AS l\nFULL OUTER JOIN RightTable AS r\n    ON l.KeyColumn = r.KeyColumn;",
+["SELECT s.Student_ID, s.First_Name,\n       c.Class_ID AS Class_Record_ID, c.Name AS Class_Name\nFROM dbo.Student AS s\nFULL OUTER JOIN dbo.Class AS c\n    ON s.Class_ID = c.Class_ID\nORDER BY COALESCE(s.Class_ID, c.Class_ID), s.Student_ID;"],
+"Students without classes and classes without students are both retained.",""],
+["multi","Joining Three or More Tables","Add another JOIN for every additional related table. Each ON clause must use the relationship between the newly joined table and a table already in the query.",
+"SELECT columns\nFROM TableA AS a\nINNER JOIN TableB AS b\n    ON a.KeyColumn = b.ForeignKeyColumn\nINNER JOIN TableC AS c\n    ON b.OtherKey = c.PrimaryKey;",
+["SELECT s.Student_ID, s.First_Name, s.Last_Name,\n       co.Course_Name, e.Grade\nFROM dbo.Student AS s\nINNER JOIN dbo.Enrollment AS e\n    ON s.Student_ID = e.Student_ID\nINNER JOIN dbo.Course AS co\n    ON e.Course_ID = co.Course_ID\nORDER BY s.Student_ID, co.Course_ID;","SELECT s.Student_ID, s.First_Name, s.Last_Name, sp.Phone_Number\nFROM dbo.Student AS s\nINNER JOIN dbo.Student_Phone AS sp\n    ON s.Student_ID = sp.Student_ID\nORDER BY s.Student_ID, sp.Phone_Number;","SELECT co.Course_ID, co.Course_Name, ex.Exam_Number, ex.Exam_Date, ex.Exam_Type\nFROM dbo.Course AS co\nLEFT JOIN dbo.Exam AS ex\n    ON co.Course_ID = ex.Course_ID\nORDER BY co.Course_ID, ex.Exam_Number;"],
+"Student and Course are many-to-many. The correct path is Student -> Enrollment -> Course. Enrollment connects one student to one course for each enrollment row and stores Grade.",
+"Student + Student_Phone (second example): one student may appear more than once because a student can have multiple phone numbers. Course + Exam (third example): keeps courses even when they have no exams."],
+["where","JOIN + WHERE","JOIN combines related data. WHERE filters the resulting rows based on a condition.",
+"SELECT columns\nFROM TableA AS a\nINNER JOIN TableB AS b\n    ON a.KeyColumn = b.ForeignKeyColumn\nWHERE condition;",
+["SELECT s.Student_ID, s.First_Name, c.Name AS Class_Name\nFROM dbo.Student AS s\nINNER JOIN dbo.Class AS c\n    ON s.Class_ID = c.Class_ID\nWHERE c.Class_ID = 1\nORDER BY s.Student_ID;"],
+"ON defines how rows are connected; WHERE decides which joined rows should remain. For example, joining Student to Class by Class_ID and then filtering for Class_ID = 1.",
+"Putting a condition on the optional/right-side table in WHERE can remove NULL-extended rows and make a LEFT JOIN behave like an INNER JOIN for that condition. ON and WHERE have different jobs.","w"],
+["group","JOIN + GROUP BY + Aggregate Functions","JOIN provides related rows; GROUP BY collects those rows into groups; aggregate functions calculate one value per group. Aggregate functions to identify: COUNT, AVG, SUM, MIN, MAX.",
+"SELECT grouping_column, AGGREGATE_FUNCTION(value_column) AS Result\nFROM FirstTable AS a\nINNER JOIN SecondTable AS b\n    ON a.KeyColumn = b.ForeignKeyColumn\nGROUP BY grouping_column;",
+["SELECT c.Class_ID, c.Name AS Class_Name,\n       COUNT(s.Student_ID) AS Student_Count\nFROM dbo.Class AS c\nLEFT JOIN dbo.Student AS s\n    ON c.Class_ID = s.Class_ID\nGROUP BY c.Class_ID, c.Name\nORDER BY c.Class_ID;","SELECT co.Course_ID, co.Course_Name,\n       CAST(ROUND(AVG(e.Grade), 2) AS DECIMAL(5,2)) AS Average_Grade\nFROM dbo.Course AS co\nINNER JOIN dbo.Enrollment AS e\n    ON co.Course_ID = e.Course_ID\nGROUP BY co.Course_ID, co.Course_Name\nORDER BY co.Course_ID;"],
+"COUNT(child.PrimaryKey) counts matched child records and returns zero for an empty parent group when using LEFT JOIN. AVG ignores NULL grade values.",
+"COUNT(*) would count the outer-join placeholder row, so it can incorrectly return 1 for an empty class.","w"]];
+T.forEach(function(t){var s=E("section");s.id=t[0];
+ var h="<h2>"+t[1]+"</h2><div class=\"card\"><span class=\"lbl\">What it does</span><p>"+esc(t[2])+"</p><span class=\"lbl\">Generic syntax</span>"+codeBox(t[3],"Generic syntax")+"<span class=\"lbl\">SchoolDB example"+(t[4].length>1?"s":"")+"</span>";
+ t[4].forEach(function(q,i){h+=codeBox(q,"SchoolDB example"+(t[4].length>1?" "+(i+1):""))});
+ h+='<div class="note"><strong>What the result means</strong>'+esc(t[5])+"</div>";
+ if(t[6])h+='<div class="note '+(t[7]?"warn":"tip")+'"><strong>'+(t[7]?"Warning":"Tip")+"</strong>"+esc(t[6])+"</div>";
+ s.innerHTML=h+"</div>";$("#teach").appendChild(s)});
+
+/* Mistakes */
+[["1. Forgetting ON","SQL Server does not know how rows should match; a normal JOIN needs its ON relationship condition."],
+["2. Wrong relationship","Do not join Student.Student_ID to Class.Class_ID. Join Student.Class_ID to Class.Class_ID."],
+["3. Confusing ON and WHERE","ON defines the relationship; WHERE filters the joined result."],
+["4. Assuming repeated rows are accidental","A student with two enrollments appears twice when joined to Enrollment. This is expected one-to-many behavior."],
+["5. Forgetting NULLs","Outer joins show NULL in columns from the side with no matching row."],
+["6. Ambiguous column names","Use aliases such as s.Student_ID and c.Class_ID when multiple tables contain similar column names."]].forEach(function(m){
+ $("#mist").appendChild(E("div","card","<h3>"+m[0]+"</h3><p>"+m[1]+"</p>"))});
+
+/* Challenges */
+var H="Student_ID | First_Name | Class_Name\n";
+var C=[
+["INNER JOIN",[
+["Easy","Show students in Class_ID 1 or 2. Columns: Student_ID, First_Name, Class_Name. Order by Class_ID then Student_ID.",H+"101 | Ahmed | A\n103 | Omar | A\n107 | Youssef | A\n111 | Lina | A\n102 | Sara | B\n108 | Farah | B\n112 | Ziad | B"],
+["Medium","Show all students in Class_ID 8 with Student_ID, First_Name, Last_Name, Class_Name, Grade_LEVEL.","Student_ID | First_Name | Last_Name | Class_Name | Grade_LEVEL\n113 | Nour | Ahmed | D | 8\n801 | Ahmed | Ali | D | 8\n805 | Amira | Hassan | D | 8\n808 | Adam | Mohamed | D | 8\n812 | Aya | Salah | D | 8\n816 | Abdelrahman | Saeed | D | 8"],
+["Hard","Show students who live in Cairo, have first names starting with A, and belong to a class whose Grade_LEVEL is 8. Columns: Student_ID, First_Name, Last_Name, Class_Name.","Student_ID | First_Name | Last_Name | Class_Name\n101 | Ahmed | Ali | A\n801 | Ahmed | Ali | D\n805 | Amira | Hassan | D"]]],
+["LEFT JOIN",[
+["Easy","Show students with IDs 104 through 109 and their class name if assigned. Columns: Student_ID, First_Name, Class_Name.",H+"104 | Mona | C\n105 | Aya | NULL\n106 | Ali | NULL\n107 | Youssef | A\n108 | Farah | B\n109 | Mariam | NULL"],
+["Medium","Show every class with Class_ID 4, 5, or 9, even if it has no students. Columns: Class_ID, Class_Name, Student_ID, First_Name.","Class_ID | Class_Name | Student_ID | First_Name\n4 | E | NULL | NULL\n5 | F | NULL | NULL\n9 | G | NULL | NULL"],
+["Hard","Show every student from ID 105 through 113 and course name if enrolled. Columns: Student_ID, First_Name, Course_Name. Keep students without enrollments.","Student_ID | First_Name | Course_Name\n105 | Aya | Computer Science\n106 | Ali | NULL\n107 | Youssef | Web Development\n108 | Farah | Physics\n108 | Farah | Web Development\n109 | Mariam | NULL\n110 | Karim | NULL\n111 | Lina | Web Development\n112 | Ziad | NULL\n113 | Nour | Cybersecurity"]]],
+["RIGHT JOIN",[
+["Easy","Keep classes 4, 5, and 9, including those without students. Columns: Class_ID, Class_Name, Student_ID, First_Name.","Class_ID | Class_Name | Student_ID | First_Name\n4 | E | NULL | NULL\n5 | F | NULL | NULL\n9 | G | NULL | NULL"],
+["Medium","Keep courses 40, 60, and 70, even if there are no enrollments. Columns: Course_ID, Course_Name, Student_ID, Grade.","Course_ID | Course_Name | Student_ID | Grade\n40 | English | NULL | NULL\n60 | Robotics | NULL | NULL\n70 | Data Analysis | NULL | NULL"],
+["Hard","Show every teacher and any course they teach, including a teacher with no course. Columns: Teacher_ID, Teacher_Name, Course_ID, Course_Name.","Teacher_ID | Teacher_Name | Course_ID | Course_Name\n1 | Mr. Ahmed Hassan | 10 | Mathematics\n2 | Ms. Salma Ali | 20 | Physics\n2 | Ms. Salma Ali | 50 | Web Development\n3 | Mr. Omar Khaled | 30 | Computer Science\n4 | Mr. Youssef Nabil | 60 | Robotics\n4 | Mr. Youssef Nabil | 80 | Cybersecurity\n5 | Ms. Farah Tarek | NULL | NULL"]]],
+["FULL OUTER JOIN",[
+["Easy","Show only students without a class and classes without students. Columns: Student_ID, First_Name, Class_Record_ID, Class_Name. (Expected output is grouped as students without a class, then classes without students.)","Student_ID | First_Name | Class_Record_ID | Class_Name\n105 | Aya | NULL | NULL\n106 | Ali | NULL | NULL\n109 | Mariam | NULL | NULL\nNULL | NULL | 4 | E\nNULL | NULL | 5 | F\nNULL | NULL | 9 | G"],
+["Medium","Show only teachers with no courses and courses with no assigned teacher. Columns: Teacher_ID, Teacher_Name, Course_ID, Course_Name.","Teacher_ID | Teacher_Name | Course_ID | Course_Name\nNULL | NULL | 40 | English\nNULL | NULL | 70 | Data Analysis\n5 | Ms. Farah Tarek | NULL | NULL"],
+["Hard","Return the unmatched student/class records from both sides and label each row as 'Student without class' or 'Class without student'. Columns: Class_ID, Student_ID, First_Name, Class_Name, Record_Status.","Class_ID | Student_ID | First_Name | Class_Name | Record_Status\nNULL | 105 | Aya | NULL | Student without class\nNULL | 106 | Ali | NULL | Student without class\nNULL | 109 | Mariam | NULL | Student without class\n4 | NULL | NULL | E | Class without student\n5 | NULL | NULL | F | Class without student\n9 | NULL | NULL | G | Class without student"]]],
+["Joining Three or More Tables",[
+["Easy","Show all courses and grades for Student_ID 101. Columns: Student_ID, First_Name, Course_Name, Grade.","Student_ID | First_Name | Course_Name | Grade\n101 | Ahmed | Mathematics | 3.50\n101 | Ahmed | Physics | 3.80"],
+["Medium","Show enrolled students in Class_ID 8 with their class, course, and grade. Columns: Student_ID, First_Name, Last_Name, Class_Name, Course_Name, Grade.","Student_ID | First_Name | Last_Name | Class_Name | Course_Name | Grade\n113 | Nour | Ahmed | D | Cybersecurity | 3.95\n801 | Ahmed | Ali | D | Mathematics | 3.60\n805 | Amira | Hassan | D | Physics | 3.85"],
+["Hard","For students in Class_ID 8, show courses, teachers, and grades >= 3.50. Columns: Student_ID, First_Name, Last_Name, Class_Name, Course_Name, Teacher_Name, Grade.","Student_ID | First_Name | Last_Name | Class_Name | Course_Name | Teacher_Name | Grade\n113 | Nour | Ahmed | D | Cybersecurity | Mr. Youssef Nabil | 3.95\n801 | Ahmed | Ali | D | Mathematics | Mr. Ahmed Hassan | 3.60\n805 | Amira | Hassan | D | Physics | Ms. Salma Ali | 3.85"]]],
+["JOIN + WHERE",[
+["Easy","Show students in Class_ID 1. Columns: Student_ID, First_Name, Last_Name.","Student_ID | First_Name | Last_Name\n101 | Ahmed | Ali\n103 | Omar | Mohamed\n107 | Youssef | Ali\n111 | Lina | Wael"],
+["Medium","Show students enrolled in Web Development with grades >= 3.50. Columns: Student_ID, First_Name, Last_Name, Course_Name, Grade.","Student_ID | First_Name | Last_Name | Course_Name | Grade\n108 | Farah | Nabil | Web Development | 3.60\n111 | Lina | Wael | Web Development | 3.90"],
+["Hard","Show students enrolled in courses taught by Teacher_ID 2, with grades >= 3.50. Columns: Student_ID, First_Name, Last_Name, Course_Name, Teacher_Name, Grade.","Student_ID | First_Name | Last_Name | Course_Name | Teacher_Name | Grade\n101 | Ahmed | Ali | Physics | Ms. Salma Ali | 3.80\n108 | Farah | Nabil | Physics | Ms. Salma Ali | 3.50\n108 | Farah | Nabil | Web Development | Ms. Salma Ali | 3.60\n111 | Lina | Wael | Web Development | Ms. Salma Ali | 3.90\n805 | Amira | Hassan | Physics | Ms. Salma Ali | 3.85"]]],
+["JOIN + GROUP BY + Aggregates",[
+["Easy","Count students in every class, including classes with zero students. Columns: Class_ID, Class_Name, Student_Count.","Class_ID | Class_Name | Student_Count\n1 | A | 4\n2 | B | 3\n3 | C | 2\n4 | E | 0\n5 | F | 0\n8 | D | 6\n9 | G | 0"],
+["Medium","Calculate the average non-NULL grade for each course that has at least one enrollment. Columns: Course_ID, Course_Name, Average_Grade (2 decimal places).","Course_ID | Course_Name | Average_Grade\n10 | Mathematics | 3.67\n20 | Physics | 3.72\n30 | Computer Science | 3.50\n50 | Web Development | 3.57\n80 | Cybersecurity | 3.95"],
+["Hard","For every teacher, count distinct students across their courses and calculate the average non-NULL grade. Keep teachers with no courses. Columns: Teacher_ID, Teacher_Name, Distinct_Students, Average_Grade (2 decimal places; NULL when no grades exist).","Teacher_ID | Teacher_Name | Distinct_Students | Average_Grade\n1 | Mr. Ahmed Hassan | 3 | 3.67\n2 | Ms. Salma Ali | 6 | 3.64\n3 | Mr. Omar Khaled | 2 | 3.50\n4 | Mr. Youssef Nabil | 1 | 3.95\n5 | Ms. Farah Tarek | 0 | NULL"]]],
+["Final Cumulative SchoolDB Join Challenge",[
+["Hard","Produce a report showing Student First Name, Student Last Name, Class Name, Course Name, and Grade. Include only grades greater than 3.00. Sort alphabetically by student name (use Student_ID as a final tie-breaker if names are identical).","First_Name | Last_Name | Class_Name | Course_Name | Grade\nAhmed | Ali | A | Mathematics | 3.50\nAhmed | Ali | A | Physics | 3.80\nAhmed | Ali | D | Mathematics | 3.60\nAmira | Hassan | D | Physics | 3.85\nAya | Sameh | NULL | Computer Science | 3.75\nFarah | Nabil | B | Physics | 3.50\nFarah | Nabil | B | Web Development | 3.60\nLina | Wael | A | Web Development | 3.90\nNour | Ahmed | D | Cybersecurity | 3.95\nOmar | Mohamed | A | Computer Science | 3.25\nSara | Hassan | B | Mathematics | 3.90\nYoussef | Ali | A | Web Development | 3.20"]]]];
+var SOL=[
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    c.Name AS Class_Name
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE s.Class_ID IN (1, 2)
+ORDER BY s.Class_ID, s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    c.Name AS Class_Name,
+    c.Grade_LEVEL
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE c.Class_ID = 8
+ORDER BY s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    c.Name AS Class_Name
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE s.City = N'Cairo'
+  AND s.First_Name LIKE N'A%'
+  AND c.Grade_LEVEL = '8'
+ORDER BY s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    c.Name AS Class_Name
+FROM dbo.Student AS s
+LEFT JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE s.Student_ID BETWEEN 104 AND 109
+ORDER BY s.Student_ID;`,
+`SELECT
+    c.Class_ID,
+    c.Name AS Class_Name,
+    s.Student_ID,
+    s.First_Name
+FROM dbo.Class AS c
+LEFT JOIN dbo.Student AS s
+    ON c.Class_ID = s.Class_ID
+WHERE c.Class_ID IN (4, 5, 9)
+ORDER BY c.Class_ID, s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    co.Course_Name
+FROM dbo.Student AS s
+LEFT JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+LEFT JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE s.Student_ID BETWEEN 105 AND 113
+ORDER BY s.Student_ID, e.Course_ID;`,
+`SELECT
+    c.Class_ID,
+    c.Name AS Class_Name,
+    s.Student_ID,
+    s.First_Name
+FROM dbo.Student AS s
+RIGHT JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE c.Class_ID IN (4, 5, 9)
+ORDER BY c.Class_ID, s.Student_ID;`,
+`SELECT
+    co.Course_ID,
+    co.Course_Name,
+    e.Student_ID,
+    e.Grade
+FROM dbo.Enrollment AS e
+RIGHT JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE co.Course_ID IN (40, 60, 70)
+ORDER BY co.Course_ID;`,
+`SELECT
+    t.Teacher_ID,
+    t.Name AS Teacher_Name,
+    co.Course_ID,
+    co.Course_Name
+FROM dbo.Course AS co
+RIGHT JOIN dbo.Teacher AS t
+    ON co.Teacher_ID = t.Teacher_ID
+ORDER BY t.Teacher_ID, co.Course_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    c.Class_ID AS Class_Record_ID,
+    c.Name AS Class_Name
+FROM dbo.Student AS s
+FULL OUTER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE s.Student_ID IS NULL
+   OR c.Class_ID IS NULL
+ORDER BY
+    CASE WHEN s.Student_ID IS NULL THEN 1 ELSE 0 END,
+    COALESCE(s.Class_ID, c.Class_ID),
+    s.Student_ID;`,
+`SELECT
+    t.Teacher_ID,
+    t.Name AS Teacher_Name,
+    co.Course_ID,
+    co.Course_Name
+FROM dbo.Teacher AS t
+FULL OUTER JOIN dbo.Course AS co
+    ON t.Teacher_ID = co.Teacher_ID
+WHERE t.Teacher_ID IS NULL
+   OR co.Course_ID IS NULL
+ORDER BY
+    CASE WHEN co.Course_ID IS NULL THEN 1 ELSE 0 END,
+    co.Course_ID,
+    t.Teacher_ID;`,
+`SELECT
+    COALESCE(s.Class_ID, c.Class_ID) AS Class_ID,
+    s.Student_ID,
+    s.First_Name,
+    c.Name AS Class_Name,
+    CASE
+        WHEN s.Student_ID IS NULL THEN 'Class without student'
+        WHEN c.Class_ID IS NULL THEN 'Student without class'
+    END AS Record_Status
+FROM dbo.Student AS s
+FULL OUTER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE s.Student_ID IS NULL
+   OR c.Class_ID IS NULL
+ORDER BY
+    CASE WHEN s.Student_ID IS NULL THEN 1 ELSE 0 END,
+    COALESCE(s.Class_ID, c.Class_ID),
+    s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    co.Course_Name,
+    e.Grade
+FROM dbo.Student AS s
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE s.Student_ID = 101
+ORDER BY co.Course_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    c.Name AS Class_Name,
+    co.Course_Name,
+    e.Grade
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE c.Class_ID = 8
+ORDER BY s.Student_ID, co.Course_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    c.Name AS Class_Name,
+    co.Course_Name,
+    t.Name AS Teacher_Name,
+    e.Grade
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+INNER JOIN dbo.Teacher AS t
+    ON co.Teacher_ID = t.Teacher_ID
+WHERE c.Class_ID = 8
+  AND e.Grade >= 3.50
+ORDER BY s.Student_ID, co.Course_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name
+FROM dbo.Student AS s
+INNER JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+WHERE c.Class_ID = 1
+ORDER BY s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    co.Course_Name,
+    e.Grade
+FROM dbo.Student AS s
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE co.Course_ID = 50
+  AND e.Grade >= 3.50
+ORDER BY s.Student_ID;`,
+`SELECT
+    s.Student_ID,
+    s.First_Name,
+    s.Last_Name,
+    co.Course_Name,
+    t.Name AS Teacher_Name,
+    e.Grade
+FROM dbo.Student AS s
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+INNER JOIN dbo.Teacher AS t
+    ON co.Teacher_ID = t.Teacher_ID
+WHERE t.Teacher_ID = 2
+  AND e.Grade >= 3.50
+ORDER BY s.Student_ID, co.Course_ID;`,
+`SELECT
+    c.Class_ID,
+    c.Name AS Class_Name,
+    COUNT(s.Student_ID) AS Student_Count
+FROM dbo.Class AS c
+LEFT JOIN dbo.Student AS s
+    ON c.Class_ID = s.Class_ID
+GROUP BY c.Class_ID, c.Name
+ORDER BY c.Class_ID;`,
+`SELECT
+    co.Course_ID,
+    co.Course_Name,
+    CAST(ROUND(AVG(e.Grade), 2) AS DECIMAL(5,2)) AS Average_Grade
+FROM dbo.Course AS co
+INNER JOIN dbo.Enrollment AS e
+    ON co.Course_ID = e.Course_ID
+GROUP BY co.Course_ID, co.Course_Name
+ORDER BY co.Course_ID;`,
+`SELECT
+    t.Teacher_ID,
+    t.Name AS Teacher_Name,
+    COUNT(DISTINCT e.Student_ID) AS Distinct_Students,
+    CAST(ROUND(AVG(e.Grade), 2) AS DECIMAL(5,2)) AS Average_Grade
+FROM dbo.Teacher AS t
+LEFT JOIN dbo.Course AS co
+    ON t.Teacher_ID = co.Teacher_ID
+LEFT JOIN dbo.Enrollment AS e
+    ON co.Course_ID = e.Course_ID
+GROUP BY t.Teacher_ID, t.Name
+ORDER BY t.Teacher_ID;`,
+`SELECT
+    s.First_Name,
+    s.Last_Name,
+    c.Name AS Class_Name,
+    co.Course_Name,
+    e.Grade
+FROM dbo.Student AS s
+LEFT JOIN dbo.Class AS c
+    ON s.Class_ID = c.Class_ID
+INNER JOIN dbo.Enrollment AS e
+    ON s.Student_ID = e.Student_ID
+INNER JOIN dbo.Course AS co
+    ON e.Course_ID = co.Course_ID
+WHERE e.Grade > 3.00
+ORDER BY
+    s.First_Name,
+    s.Last_Name,
+    s.Student_ID,
+    co.Course_ID;`];
+var si=0;
+C.forEach(function(g,gi){var w=E("div","",'<span class="lbl" style="margin:10px 0 6px">'+g[0]+"</span>"),t=E("div","topic");
+ g[1].forEach(function(c,i){t.appendChild(E("article","card ch",'<header><h3>'+(gi<7?(i+1)+". ":"")+g[0]+" — "+c[0]+'</h3><span class="d '+c[0]+'">'+c[0]+"</span></header><p>"+esc(c[1])+"</p><details><summary>Expected Output</summary>"+tbl(c[2])+"</details><details class=\"sol\"><summary>SQL Solution</summary>"+codeBox(SOL[si++],"T-SQL solution")+"</details>"))});
+ w.appendChild(t);$("#chs").appendChild(w)});
+$("#exp").onclick=function(){document.querySelectorAll("#chs details:not(.sol)").forEach(function(d){d.open=true})};
+$("#col").onclick=function(){document.querySelectorAll("#chs details:not(.sol)").forEach(function(d){d.open=false})};
+$("#expsol").onclick=function(){document.querySelectorAll("#chs details.sol").forEach(function(d){d.open=true})};
+$("#colsol").onclick=function(){document.querySelectorAll("#chs details.sol").forEach(function(d){d.open=false})};
+
+/* Copy buttons */
+function fallback(txt){var a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}
+document.querySelectorAll("button.copy").forEach(function(b){b.addEventListener("click",function(){
+ var txt=b.closest(".code").querySelector("code").textContent;
+ function done(ok){b.textContent=ok?"Copied":"Press Ctrl+C";setTimeout(function(){b.textContent="Copy SQL"},1800)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){done(true)},function(){done(fallback(txt))})}else done(fallback(txt))})});
+</script>
+</body>
+</html>
